@@ -543,6 +543,10 @@ def build_pipeline(cfg, assets_dir, dry_run=False):
     # Audio graph (raw AI clip audio streams are intentionally excluded)
     mix_sources = []
     has_vox = len(voiceovers) > 0
+    # Split voiceover into a sidechain copy only when there is a BGM to duck;
+    # otherwise [vox_sc] would be left unconnected and FFmpeg refuses the graph.
+    duck_bgm = has_vox and bgm_in_idx is not None
+    vox_tail = ",asplit=2[vox_sc][vox_main]" if duck_bgm else "[vox_main]"
     if has_vox:
         vx_labels = []
         for vi, vx in enumerate(voiceovers):
@@ -554,11 +558,11 @@ def build_pipeline(cfg, assets_dir, dry_run=False):
             )
             vx_labels.append(f"[vx{vi}]")
         if len(vx_labels) == 1:
-            fc.append(f"{vx_labels[0]}apad=whole_dur={total_dur:.3f},asplit=2[vox_sc][vox_main]")
+            fc.append(f"{vx_labels[0]}apad=whole_dur={total_dur:.3f}{vox_tail}")
         else:
             fc.append(
                 f"{''.join(vx_labels)}amix=inputs={len(vx_labels)}:normalize=0,"
-                f"apad=whole_dur={total_dur:.3f},asplit=2[vox_sc][vox_main]"
+                f"apad=whole_dur={total_dur:.3f}{vox_tail}"
             )
         mix_sources.append("[vox_main]")
 
@@ -589,7 +593,7 @@ def build_pipeline(cfg, assets_dir, dry_run=False):
             f"[{bgm_in_idx}:a]atrim={bgm_st:.3f}:{bgm_en:.3f},asetpts=PTS-STARTPTS,"
             f"aresample=44100,aformat=channel_layouts=stereo,volume='{vol_expr}':eval=frame[bgm_env]"
         )
-        if has_vox:
+        if duck_bgm:
             duck = bgm_cfg.get("ducking") or {}
             th = float(duck.get("threshold", 0.025))
             ratio = float(duck.get("ratio", 3.5))
