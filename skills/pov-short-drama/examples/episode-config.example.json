@@ -1,0 +1,188 @@
+{
+  "output": {
+    "video": "episodes/ep01/output/EP01_final.mp4",
+    "cover": "episodes/ep01/output/EP01_cover.jpg",
+    "work_dir": "episodes/ep01/work/compose_assets",
+    "width": 720,
+    "height": 1280,
+    "fps": 24,
+    "crf": 18
+  },
+  "shots": [
+    {
+      "file": "episodes/ep01/raw/shot1_studio_wave.mp4",
+      "trim_start": 0.0,
+      "trim_end": 5.7,
+      "push_in": {
+        "scale": 0.04,
+        "last_seconds": 1.2
+      },
+      "transition_in": {
+        "type": "none",
+        "duration": 0.0
+      }
+    },
+    {
+      "file": "episodes/ep01/raw/shot2_studio_hold_frame.mp4",
+      "trim_start": 1.2,
+      "trim_end": 7.0,
+      "transition_in": {
+        "type": "fade",
+        "duration": 0.25
+      }
+    },
+    {
+      "file": "episodes/ep01/raw/shot3_gallery_level_frame.mp4",
+      "trim_start": 1.0,
+      "trim_end": 6.6,
+      "transition_in": {
+        "type": "fadewhite",
+        "duration": 0.3,
+        "light_leak": true
+      }
+    },
+    {
+      "file": "episodes/ep01/raw/shot4_gallery_turn_doorway.mp4",
+      "trim_start": 1.4,
+      "trim_end": 7.2,
+      "transition_in": {
+        "type": "fade",
+        "duration": 0.22
+      }
+    },
+    {
+      "file": "episodes/ep01/raw/shot5_night_desk_search.mp4",
+      "trim_start": 1.5,
+      "trim_end": 7.5,
+      "transition_in": {
+        "type": "fadeblack",
+        "duration": 0.35
+      }
+    },
+    {
+      "file": "episodes/ep01/raw/shot6_night_desk_worried.mp4",
+      "trim_start": 2.0,
+      "trim_end": 6.8,
+      "punch_in": 1.05,
+      "transition_in": {
+        "type": "hard",
+        "duration": 0.0
+      }
+    }
+  ],
+  "ending_card": {
+    "duration": 2.7,
+    "transition_duration": 0.15,
+    "label": "EXHIBITION COUNTDOWN",
+    "hero": "6 DAYS LEFT",
+    "hook": "Where did the main negative go?",
+    "footer": "To be continued · Next Episode"
+  },
+  "stamps": [
+    {
+      "time": "14:20",
+      "location": "Art Studio",
+      "start": 0.2,
+      "end": 10.9
+    },
+    {
+      "time": "17:50",
+      "location": "Main Gallery Wall",
+      "start": 11.05,
+      "end": 21.75
+    },
+    {
+      "time": "19:30",
+      "location": "Studio Worktable",
+      "start": 21.95,
+      "end": 32.4
+    }
+  ],
+  "captions": [
+    {
+      "text": "Come help me carry these to the hall",
+      "start": 0.5,
+      "end": 4.5,
+      "y": 1065,
+      "size": 36,
+      "tracking": 2
+    },
+    {
+      "text": "Let us test this frame on the main wall",
+      "start": 6.05,
+      "end": 9.4,
+      "y": 1065,
+      "size": 36,
+      "tracking": 2
+    },
+    {
+      "text": "Wait, is the right corner still slightly low",
+      "start": 12.55,
+      "end": 15.65,
+      "y": 1065,
+      "size": 36,
+      "tracking": 2
+    },
+    {
+      "text": "All set, let us grab the final master print",
+      "start": 17.25,
+      "end": 21.1,
+      "y": 1065,
+      "size": 36,
+      "tracking": 2
+    },
+    {
+      "text": "Strange, I clearly put it inside this folder",
+      "start": 22.65,
+      "end": 26.6,
+      "y": 1065,
+      "size": 36,
+      "tracking": 2
+    },
+    {
+      "text": "Oh no, print deadline is tomorrow morning",
+      "start": 28.05,
+      "end": 31.95,
+      "y": 1065,
+      "size": 36,
+      "tracking": 2
+    }
+  ],
+  "voiceovers": [
+    { "file": "episodes/ep01/vox/line1.wav", "start": 0.55, "volume": 1.18 },
+    { "file": "episodes/ep01/vox/line2.wav", "start": 6.10, "volume": 1.18 },
+    { "file": "episodes/ep01/vox/line3.wav", "start": 12.60, "volume": 1.18 },
+    { "file": "episodes/ep01/vox/line4.wav", "start": 17.30, "volume": 1.18 },
+    { "file": "episodes/ep01/vox/line5.wav", "start": 22.70, "volume": 1.18 },
+    { "file": "episodes/ep01/vox/line6.wav", "start": 28.10, "volume": 1.18 }
+  ],
+  "sfx": [
+    { "preset": "frame_tap", "start": 10.77, "volume": 0.85 },
+    { "preset": "lamp_switch", "start": 21.95, "volume": 0.95 }
+  ],
+  "bgm": {
+    "file": "episodes/ep01/audio/bgm_acoustic_guitar.mp3",
+    "trim_start": 0.0,
+    "volume_keyframes": [
+      [0.0, 0.0],
+      [0.4, 0.42],
+      [21.78, 0.42],
+      [22.18, 0.16],
+      [27.78, 0.16],
+      [27.93, 0.0]
+    ],
+    "ducking": {
+      "threshold": 0.025,
+      "ratio": 3.5,
+      "attack": 40,
+      "release": 350
+    }
+  },
+  "cover": {
+    "source_image": "episodes/ep01/first_frames/scene1_studio.jpg",
+    "top_tag": "POV SHORT DRAMA · COUNTDOWN",
+    "top_tag_y": 36,
+    "title": "Seven Days Before Opening",
+    "subtitle": "Everything hung cleanly until one print vanished"
+  }
+}

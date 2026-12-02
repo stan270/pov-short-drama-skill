@@ -1,0 +1,14 @@
+.env
+.env.*
+__pycache__/
+*.py[cod]
+*$py.class
+*.mp4
+*.mov
+*.wav
+*.mp3
+work/
+output/
+_compose_assets/
+.DS_Store
+Thumbs.db
