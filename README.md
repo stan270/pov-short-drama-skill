@@ -66,6 +66,15 @@ Copy `skills/pov-short-drama` into `<your-project>/.agents/skills/pov-short-dram
 
 ---
 
+## End-to-End Example
+
+A complete sanitized 3-scene / 6-shot pilot walkthrough (*"Episode 01 — Seven Days Before Opening"*, `~35s`) is included so you can see how every phase connects together:
+
+1. **Storyboard, Prompts & Pacing Blueprint**: [storyboard.example.md](skills/pov-short-drama/examples/storyboard.example.md) — covers scene progression, `9:16` first-frame image prompts, sanitized Google Flow `Frames` + `Ingredients` prompts, 5-tier transition design, Foley cues, and Lyria 3.5 BGM prompt.
+2. **Executable Composer Config**: [episode-config.example.json](skills/pov-short-drama/examples/episode-config.example.json) — maps 1-to-1 with the storyboard trims, captions, Foley timestamps (`frame_tap`, `lamp_switch`), BGM ducking envelope, cliffhanger card, and cover layout.
+
+---
+
 ## Repository Structure
 
 ```text
@@ -77,6 +86,7 @@ Copy `skills/pov-short-drama` into `<your-project>/.agents/skills/pov-short-dram
     └── pov-short-drama/
         ├── SKILL.md
         ├── examples/
+        │   ├── storyboard.example.md
         │   └── episode-config.example.json
         ├── references/
         │   ├── character-and-storyboard.md

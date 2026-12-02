@@ -22,7 +22,7 @@ A repeatable 6-phase pipeline for turning a protagonist character sheet into a p
 ## 6-Phase Workflow
 
 ### Phase 0: Storyboard & Transition Plan (Approval Gate)
-Design a **3-scene × 6-shot** progression (2 shots per scene) rather than 3 static clips. See [character-and-storyboard.md](./references/character-and-storyboard.md) for dialogue pacing and POV prompt rules.
+Design a **3-scene × 6-shot** progression (2 shots per scene) rather than 3 static clips. See [character-and-storyboard.md](./references/character-and-storyboard.md) for dialogue pacing and POV prompt rules, and follow [storyboard.example.md](./examples/storyboard.example.md) as a complete reference template.
 - Target `32–40s` total runtime (`4.8–6.0s` active motion per shot + `2.5–3.0s` cliffhanger ending card).
 - Write short spoken lines (`2.5–3.8s` each) that directly motivate camera movement or scene changes.
 - Wait for explicit user approval of the storyboard, transitions, and first-frame images before moving to video generation.
