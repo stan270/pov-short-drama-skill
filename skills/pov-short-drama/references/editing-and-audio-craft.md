@@ -10,10 +10,16 @@ Do not apply uniform `0.6s` slow dissolves across every cut, and avoid overusing
 5. **Climax Twist — Single Hard Cut (`Shot 5 → Shot 6`)**: `0.0s` hard cut (`hard`) + `5%` focal `punch_in` (`1.05`) + BGM rapidly cutting from `0.16` to `0.0` over `0.15s` so urgent dialogue hits into silence.
 6. **Cliffhanger Card (`Shot 6 → Ending Card`)**: `0.15s` fast dark fade (`fadeblack`) into a `2.7s` countdown/hook card with a `0.6s` master audio/video fade-out.
 
-## 2. Mobile Safe-Zone Typography
+## 1B. One-Take Relay, Whip-Pan & Skateboard Foley
+- **Seamless Relay Cut (`seamless`)**: Use `{"type": "seamless", "duration": 0.0}` between shots chained via `extract_strips_and_qa.py lastframe`. Runs zero-overlap `concat=n=2:v=1:a=0,settb=AVTB`.
+- **Motion-Blurred Whip-Pan (`whip_right` / `whip_left`)**: Use `{"type": "whip_right", "duration": 0.15, "motion_blur": true, "blur_x": 22}`. Maps `whip_right` to `xfade=transition=slideleft` (`whip_left` to `slideright`) and applies `avgblur=sizeX=22:sizeY=1:enable='between(t,st,en)'` *before* stamps and captions so text overlays remain razor-sharp.
+- **Skateboard Roll & Brake Foley (`skateboard_stop`)**: Pass `{"preset": "skateboard_stop", "start": ..., "volume": 0.9}` in `sfx` to synthesize a ~`1.35s` approaching pavement roll, brake scrape, and wood tail knock.
+
+## 2. Mobile Safe-Zone Typography & Multi-Speaker Captions
 Designed for `720×1280` vertical feeds (avoiding top status bars and bottom platform UI chrome):
 - **Top-Left Scene Stamp**: `x=42, y=70`, `28px` light sans time + short amber rule + `20px` serif location, strong warm dark drop shadow (`alpha=230, blur=4.0`) for legibility over sunlit windows or white gallery walls.
 - **Bottom Captions**: `y=1065`, `36px` light sans, `tracking=3`, pure white with soft warm blur shadow (no black pill box, no quotation marks or trailing periods).
+- **Multi-Speaker Styling (`speakers`)**: Define top-level `"speakers"` entries (`label`, `color`, `accent`, `show_label`) and tag `"speaker"` on `captions` and `voiceovers` (with per-caption `"show_speaker"` / `"color"` overrides) to distinguish co-star dialogue cleanly without heavy UI boxes.
 - **Vertical Cover Top Tag**: Place `top_tag_y` around `y=36` in the upper margin so text stays clear of high hairstyles or heads.
 
 ## 3. FFmpeg Correctness Gotchas (Baked into `compose_pov_episode.py`)

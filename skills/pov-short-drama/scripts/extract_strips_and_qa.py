@@ -102,6 +102,30 @@ def cmd_qa(args):
     print(f"Audio track -> {audio_mp3}")
 
 
+def cmd_lastframe(args):
+    video = Path(args.video)
+    out = Path(args.out)
+    dur_str = run([
+        "ffprobe", "-v", "error", "-show_entries", "format=duration",
+        "-of", "default=noprint_wrappers=1:nokey=1", str(video),
+    ]).strip()
+    dur = float(dur_str)
+    if args.timestamp is not None:
+        ts = max(0.0, min(float(args.timestamp), max(0.0, dur - 0.02)))
+    else:
+        ts = max(0.0, dur - float(args.offset_from_end))
+    out.parent.mkdir(parents=True, exist_ok=True)
+    run([
+        "ffmpeg", "-y", "-v", "error", "-ss", f"{ts:.3f}",
+        "-i", str(video), "-frames:v", "1", "-q:v", "2", str(out),
+    ])
+    dims = run([
+        "ffprobe", "-v", "error", "-select_streams", "v:0",
+        "-show_entries", "stream=width,height", "-of", "csv=p=0", str(out),
+    ]).strip()
+    print(f"Extracted relay frame (@{ts:.3f}s / {dur:.3f}s) -> {out} ({dims})")
+
+
 def main():
     assert shutil.which("ffmpeg") and shutil.which("ffprobe"), "ffmpeg/ffprobe must be on PATH"
     parser = argparse.ArgumentParser(description="Extract Flow clip strips or final episode QA frames/audio.")
@@ -117,6 +141,13 @@ def main():
     p_qa.add_argument("--out-dir", required=True, help="Output directory for QA artifacts")
     p_qa.add_argument("--timestamps", default="", help="Comma-separated timestamps in seconds (e.g. 2.5,11.1,14.0)")
     p_qa.set_defaults(func=cmd_qa)
+
+    p_lf = sub.add_parser("lastframe", help="Extract a clean end-frame JPG for one-take relay chaining")
+    p_lf.add_argument("--video", required=True, help="Path to source clip MP4")
+    p_lf.add_argument("--out", required=True, help="Output JPG path")
+    p_lf.add_argument("--offset-from-end", type=float, default=0.12, help="Seconds before clip end to sample (default: 0.12)")
+    p_lf.add_argument("--timestamp", type=float, default=None, help="Explicit timestamp in seconds (overrides --offset-from-end)")
+    p_lf.set_defaults(func=cmd_lastframe)
 
     args = parser.parse_args()
     args.func(args)

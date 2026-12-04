@@ -6,11 +6,11 @@ An AI agent skill and local FFmpeg production toolkit for creating **serialized 
 
 ## Core Capabilities
 
-- **6-Phase Production Pipeline** ([skills/pov-short-drama/SKILL.md](skills/pov-short-drama/SKILL.md)): Structured workflow from storyboard approval gates to final delivery.
-- **Character & POV Iron Rules**: Keeps a strict first-person POV camera (solo protagonist, zero foreground hands/strangers) with adult-casual wardrobe anchors and prompt sanitization for video generation safety filters.
-- **5-Tier Director's Cut Transitions**: Replaces monotonous slow dissolves or jarring repeated hard cuts with a paced rhythm (`0.22–0.25s` micro soft-cut + `push-in`, `0.30s` sunlit amber light leak + J-Cut Foley `-0.18s`, `0.35s` dip-to-black + midpoint switch SFX + BGM dip, a single climax `0.0s` hard cut + `5%` focal punch-in + BGM silence cutoff, and a `2.7s` cliffhanger countdown card).
-- **JSON-Driven FFmpeg Composer** ([compose_pov_episode.py](skills/pov-short-drama/scripts/compose_pov_episode.py)): Strips hallucinated AI clip audio tracks, mixes per-line voiceovers with automatic `sidechaincompress` BGM ducking, synthesizes procedural Foley WAVs (`frame_tap`, `lamp_switch`), renders clean shadow-only typography (`36px` subtitles + top-left timestamp), and outputs both `.mp4` and vertical `.jpg` cover.
-- **Clip Strip & Final QA Tooling** ([extract_strips_and_qa.py](skills/pov-short-drama/scripts/extract_strips_and_qa.py)): Generates `1fps` 8-frame contact strips for raw clip trimming and extracts final keyframes + `final_audio.mp3` for word-for-word audio/subtitle QA.
+- **6-Phase Production Pipeline** ([skills/pov-short-drama/SKILL.md](skills/pov-short-drama/SKILL.md)): Structured workflow supporting both **3-Scene × 6-Shot** progressions and **Single-Path One-Take Last-Frame Relays** (`lastframe`), from storyboard approval gates to final delivery.
+- **Character & POV Iron Rules**: Keeps a strict first-person POV camera (solo protagonist or contrasting co-star pair, zero foreground hands/bystanders) with adult-casual wardrobe anchors, understated micro-expression discipline, and prompt sanitization for video generation safety filters.
+- **5-Tier Director's Cut & Whip-Pan Transitions**: Supports both 5-tier narrative pacing (`fade` + `push_in`, sunlit `light_leak` + J-Cut Foley, `fadeblack` + switch SFX, single climax `hard` cut + `punch_in`, and countdown cliffhanger card) and one-take relay cuts (`seamless` `0.0s` joins + motion-blurred `whip_right`/`whip_left` whip-pans).
+- **JSON-Driven FFmpeg Composer** ([compose_pov_episode.py](skills/pov-short-drama/scripts/compose_pov_episode.py)): Strips hallucinated AI clip audio tracks, mixes multi-speaker voiceovers with automatic `sidechaincompress` BGM ducking, synthesizes procedural Foley WAVs (`frame_tap`, `lamp_switch`, `skateboard_stop`), renders speaker-styled shadow-only typography (`36px` subtitles + optional speaker labels + top-left timestamp), and outputs both `.mp4` and vertical `.jpg` cover.
+- **Clip Strip, Last-Frame Relay & QA Tooling** ([extract_strips_and_qa.py](skills/pov-short-drama/scripts/extract_strips_and_qa.py)): Generates `1fps` 8-frame contact strips, extracts clean `lastframe` relay JPGs for seamless shot chaining, and extracts final keyframes + `final_audio.mp3` for word-for-word audio/subtitle QA.
 
 ---
 
@@ -87,7 +87,8 @@ A complete sanitized 3-scene / 6-shot pilot walkthrough (*"Episode 01 — Seven 
         ├── SKILL.md
         ├── examples/
         │   ├── storyboard.example.md
-        │   └── episode-config.example.json
+        │   ├── episode-config.example.json
+        │   └── onetake-multi-speaker.example.json
         ├── references/
         │   ├── character-and-storyboard.md
         │   ├── flow-video-workflow.md

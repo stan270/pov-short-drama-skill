@@ -1,0 +1,133 @@
+{
+  "output": {
+    "video": "episodes/ep02/output/EP02_onetake_final.mp4",
+    "cover": "episodes/ep02/output/EP02_onetake_cover.jpg",
+    "work_dir": "episodes/ep02/work/compose_assets",
+    "width": 720,
+    "height": 1280,
+    "fps": 24,
+    "crf": 18
+  },
+  "speakers": {
+    "protagonist": {
+      "label": "Lead",
+      "color": [255, 255, 255, 248],
+      "accent": [246, 212, 148, 245],
+      "show_label": false
+    },
+    "friend": {
+      "label": "Friend",
+      "color": [224, 250, 238, 248],
+      "accent": [156, 236, 200, 245],
+      "show_label": true
+    }
+  },
+  "shots": [
+    {
+      "file": "episodes/ep02/raw/shot1_printshop_to_cafe.mp4",
+      "trim_start": 0.2,
+      "trim_end": 7.6,
+      "transition_in": { "type": "none", "duration": 0.0 }
+    },
+    {
+      "file": "episodes/ep02/raw/shot2_cafe_to_corner.mp4",
+      "trim_start": 0.05,
+      "trim_end": 7.45,
+      "transition_in": { "type": "seamless", "duration": 0.0 }
+    },
+    {
+      "file": "episodes/ep02/raw/shot3_corner_whip_pan.mp4",
+      "trim_start": 0.05,
+      "trim_end": 7.35,
+      "transition_in": { "type": "seamless", "duration": 0.0 }
+    },
+    {
+      "file": "episodes/ep02/raw/shot4_friend_skateboard_stop.mp4",
+      "trim_start": 0.2,
+      "trim_end": 6.4,
+      "transition_in": {
+        "type": "whip_right",
+        "duration": 0.15,
+        "motion_blur": true,
+        "blur_x": 22
+      }
+    }
+  ],
+  "ending_card": {
+    "duration": 2.7,
+    "transition_duration": 0.15,
+    "label": "CO-STAR REVEAL",
+    "hero": "6 DAYS LEFT",
+    "hook": "Did she bring the master print?",
+    "footer": "To be continued · Next Episode"
+  },
+  "stamps": [
+    {
+      "time": "08:40",
+      "location": "Corner Print Shop",
+      "start": 0.2,
+      "end": 6.0
+    }
+  ],
+  "captions": [
+    {
+      "text": "Just asked the owner, it is not here",
+      "speaker": "protagonist",
+      "start": 0.6,
+      "end": 3.4
+    },
+    {
+      "text": "Wait, I met someone on the corner yesterday",
+      "speaker": "protagonist",
+      "start": 8.4,
+      "end": 11.8
+    },
+    {
+      "text": "Over here, did you skate all the way",
+      "speaker": "protagonist",
+      "start": 18.8,
+      "end": 21.8
+    },
+    {
+      "text": "Picked up your tube right before the rain",
+      "speaker": "friend",
+      "show_speaker": true,
+      "start": 23.4,
+      "end": 27.2
+    }
+  ],
+  "voiceovers": [
+    { "file": "episodes/ep02/vox/line1_lead.wav", "speaker": "protagonist", "start": 0.6, "volume": 1.18 },
+    { "file": "episodes/ep02/vox/line2_lead.wav", "speaker": "protagonist", "start": 8.4, "volume": 1.18 },
+    { "file": "episodes/ep02/vox/line3_lead.wav", "speaker": "protagonist", "start": 18.8, "volume": 1.18 },
+    { "file": "episodes/ep02/vox/line4_friend.wav", "speaker": "friend", "start": 23.4, "volume": 1.18 }
+  ],
+  "sfx": [
+    { "preset": "skateboard_stop", "start": 20.95, "volume": 0.9 }
+  ],
+  "bgm": {
+    "file": "episodes/ep02/audio/bgm_acoustic_guitar.mp3",
+    "trim_start": 0.0,
+    "volume_keyframes": [
+      [0.0, 0.0],
+      [0.4, 0.4],
+      [18.6, 0.4],
+      [18.75, 0.14],
+      [22.15, 0.14],
+      [22.4, 0.44]
+    ],
+    "ducking": {
+      "threshold": 0.025,
+      "ratio": 3.5,
+      "attack": 40,
+      "release": 350
+    }
+  },
+  "cover": {
+    "source_image": "episodes/ep02/first_frames/k4_friend_stop.jpg",
+    "top_tag": "POV SHORT DRAMA · ONE-TAKE RELAY",
+    "top_tag_y": 36,
+    "title": "Six Days Before Opening",
+    "subtitle": "One whip-pan reveals who grabbed the missing tube"
+  }
+}

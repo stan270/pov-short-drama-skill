@@ -21,3 +21,9 @@ To preserve viewer immersion, **the camera operator never exists inside the fram
 - Keep each line short (`2.5–3.8s`), conversational, and tied to the physical action on screen.
 - Avoid quotation marks or trailing periods in rendered bottom captions.
 - Keep `0.6–1.5s` of silent breathing room on transitions where Foley SFX or emotional beats carry the cut.
+
+## 5. Template B: Single-Path One-Take Relay & Co-Star Contrast
+For continuous street/path beats (4 × `8s` shots, `~30–34s` total):
+- **Single Lighting & Path Lock**: Anchor all keyframes to the same street angle, sunlight direction, and pavement/wall texture so cuts disappear.
+- **Co-Star Separation**: When introducing a second recurring character (e.g., an energetic sporty friend arriving by longboard), assign sharply contrasting hair and jacket silhouettes (e.g., high wavy ponytail + espresso workwear jacket vs. chin-length layered short hair + mint-green/off-white windbreaker) to prevent identity bleed.
+- **Whip-Pan Handoff**: End the reveal beat with a fast horizontal camera whip (`whip_right` or `whip_left`) timed to an approaching Foley cue (`skateboard_stop`) to hide the cut onto the co-star.

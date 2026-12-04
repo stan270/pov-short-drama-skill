@@ -98,18 +98,40 @@ def draw_tracked(draw, x, y, text, font, fill, tracking):
         cx += (bbox[2] - bbox[0]) + (tracking if idx < len(text) - 1 else 0)
 
 
-def make_caption_png(text, out_path, font_path, w, h, y_pos=1065, font_size=36, tracking=3):
+def make_caption_png(
+    text,
+    out_path,
+    font_path,
+    w,
+    h,
+    y_pos=1065,
+    font_size=36,
+    tracking=3,
+    color=(255, 255, 255, 248),
+    speaker_label=None,
+    speaker_font_path=None,
+    speaker_color=(246, 212, 148, 245),
+):
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     font = load_font(font_path, font_size)
     shadow = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     sd = ImageDraw.Draw(shadow)
     tw = text_width_tracked(sd, text, font, tracking)
     x = (w - tw) // 2
+    f_sp = None
+    sp_x = 0
+    if speaker_label:
+        f_sp = load_font(speaker_font_path or font_path, 18)
+        sp_tw = text_width_tracked(sd, speaker_label, f_sp, 3)
+        sp_x = (w - sp_tw) // 2
+        draw_tracked(sd, sp_x, y_pos - 28 + 2, speaker_label, f_sp, (16, 14, 12, 200), 3)
     draw_tracked(sd, x, y_pos + 2, text, font, (16, 14, 12, 195), tracking)
     shadow = shadow.filter(ImageFilter.GaussianBlur(3.5))
     img = Image.alpha_composite(img, shadow)
     draw = ImageDraw.Draw(img)
-    draw_tracked(draw, x, y_pos, text, font, (255, 255, 255, 248), tracking)
+    if speaker_label:
+        draw_tracked(draw, sp_x, y_pos - 28, speaker_label, f_sp, tuple(speaker_color), 3)
+    draw_tracked(draw, x, y_pos, text, font, tuple(color), tracking)
     img.save(out_path)
 
 
@@ -177,7 +199,7 @@ def make_cover_jpg(cover_cfg, out_path, fonts, w, h):
     grad = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     gd = ImageDraw.Draw(grad)
     for y in range(int(h * 0.58), h):
-        alpha = int(170 * ((y - h * 0.58) / (h * 0.42)) ** 1.35)
+        alpha = int(170 * (max(0.0, (y - h * 0.58)) / (h * 0.42)) ** 1.35)
         gd.line([(0, y), (w, y)], fill=(14, 12, 10, alpha))
     for y in range(0, 190):
         alpha = int(90 * (1.0 - y / 190.0))
@@ -272,6 +294,62 @@ def synth_lamp_switch(path, sr=44100):
     write_wav_mono(path, samples, sr)
 
 
+def synth_skateboard_stop(path, sr=44100):
+    """Synthesize approaching longboard pavement roll, brake scrape, and wood tail tap."""
+    rng = random.Random(205)
+    dur = 1.35
+    n = int(sr * dur)
+    samples = [0.0] * n
+    lp1 = 0.0
+    lp2 = 0.0
+    roll_end = int(0.96 * sr)
+    for idx in range(roll_end):
+        t = idx / sr
+        approach = 0.22 + 0.78 * ((t / 0.96) ** 1.7)
+        noise = rng.uniform(-1.0, 1.0)
+        lp1 = 0.86 * lp1 + 0.14 * noise
+        lp2 = 0.93 * lp2 + 0.07 * lp1
+        rumble = lp2 * 2.4 + 0.18 * math.sin(2 * math.pi * 68.0 * t)
+        samples[idx] += approach * 0.48 * rumble
+    for jt in (0.18, 0.41, 0.63, 0.83):
+        i0 = int(jt * sr)
+        for k in range(int(0.035 * sr)):
+            idx = i0 + k
+            if idx >= n:
+                break
+            dt = k / sr
+            bump = math.sin(2 * math.pi * 125.0 * dt) * math.exp(-dt * 110.0)
+            samples[idx] += (0.28 + 0.35 * jt) * bump
+    scrape_lp = 0.0
+    s0 = int(0.94 * sr)
+    s_len = int(0.20 * sr)
+    for k in range(s_len):
+        idx = s0 + k
+        if idx >= n:
+            break
+        dt = k / sr
+        env = math.sin(math.pi * k / s_len) * math.exp(-dt * 6.5)
+        noise = rng.uniform(-1.0, 1.0)
+        scrape_lp = 0.62 * scrape_lp + 0.38 * noise
+        grit = (noise - scrape_lp) * 1.45 + 0.22 * math.sin(2 * math.pi * 1950.0 * dt)
+        samples[idx] += 0.62 * env * grit
+    t0 = int(1.12 * sr)
+    for k in range(int(0.16 * sr)):
+        idx = t0 + k
+        if idx >= n:
+            break
+        dt = k / sr
+        wood = 0.72 * math.sin(2 * math.pi * 182.0 * dt) * math.exp(-dt * 36.0)
+        knock = 0.36 * math.sin(2 * math.pi * 395.0 * dt) * math.exp(-dt * 68.0)
+        tick = 0.20 * rng.uniform(-1.0, 1.0) * math.exp(-dt * 140.0)
+        samples[idx] += 0.78 * (wood + knock + tick)
+    peak = max((abs(s) for s in samples), default=0.0)
+    if peak > 0.88:
+        scale = 0.88 / peak
+        samples = [s * scale for s in samples]
+    write_wav_mono(path, samples, sr)
+
+
 def build_volume_expr(keyframes):
     if not keyframes:
         return "0.42"
@@ -308,6 +386,7 @@ def build_pipeline(cfg, assets_dir, dry_run=False):
         raise ValueError("Config 'shots' list must not be empty.")
 
     fonts = resolve_fonts(cfg.get("fonts"))
+    speakers = cfg.get("speakers") or {}
     ending_card = cfg.get("ending_card")
     stamps = cfg.get("stamps", [])
     captions = cfg.get("captions", [])
@@ -319,6 +398,7 @@ def build_pipeline(cfg, assets_dir, dry_run=False):
     # Compute timeline offsets across shots
     timeline = []
     leak_windows = []
+    whip_windows = []
     cur_end = 0.0
     for idx, shot in enumerate(shots):
         t_start = float(shot["trim_start"])
@@ -329,15 +409,25 @@ def build_pipeline(cfg, assets_dir, dry_run=False):
         t_in = shot.get("transition_in") or {"type": "none", "duration": 0.0}
         ttype = t_in.get("type", "none")
         tdur = float(t_in.get("duration", 0.0))
-        if idx == 0 or ttype in ("none", "hard") or tdur <= 0:
+        xfade_type = {"whip_right": "slideleft", "whip_left": "slideright"}.get(ttype, ttype)
+        if idx == 0 or ttype in ("none", "hard", "seamless") or tdur <= 0:
             offset = round(cur_end, 4)
             cur_end = round(cur_end + dur, 4)
         else:
             offset = round(cur_end - tdur, 4)
             if t_in.get("light_leak"):
                 leak_windows.append((offset, round(offset + tdur, 4)))
+            if ttype in ("whip_right", "whip_left") and t_in.get("motion_blur", True):
+                whip_windows.append((offset, round(offset + tdur, 4), int(t_in.get("blur_x", 22))))
             cur_end = round(offset + dur, 4)
-        timeline.append({"idx": idx, "dur": dur, "offset": offset, "ttype": ttype, "tdur": tdur})
+        timeline.append({
+            "idx": idx,
+            "dur": dur,
+            "offset": offset,
+            "ttype": ttype,
+            "xfade_type": xfade_type,
+            "tdur": tdur,
+        })
 
     end_offset = None
     end_dur = 0.0
@@ -361,7 +451,7 @@ def build_pipeline(cfg, assets_dir, dry_run=False):
     sfx_paths = []
     for i, sfx in enumerate(sfx_list):
         preset = sfx.get("preset", "custom")
-        if preset in ("frame_tap", "lamp_switch"):
+        if preset in ("frame_tap", "lamp_switch", "skateboard_stop"):
             sfx_paths.append(assets_dir / f"sfx_{i}_{preset}.wav")
         else:
             sfx_paths.append(Path(sfx["file"]))
@@ -374,6 +464,11 @@ def build_pipeline(cfg, assets_dir, dry_run=False):
         for idx, st in enumerate(stamps):
             make_stamp_png(st["time"], st["location"], stamp_paths[idx], fonts, w, h)
         for idx, cp in enumerate(captions):
+            sp = speakers.get(cp.get("speaker"), {}) if cp.get("speaker") else {}
+            cap_color = tuple(cp.get("color") or sp.get("color") or (255, 255, 255, 248))
+            show_sp = cp.get("show_speaker", sp.get("show_label", False))
+            sp_label = (sp.get("label") or cp.get("speaker")) if show_sp else None
+            sp_accent = tuple(cp.get("speaker_color") or sp.get("accent") or (246, 212, 148, 245))
             make_caption_png(
                 cp["text"],
                 cap_paths[idx],
@@ -383,6 +478,10 @@ def build_pipeline(cfg, assets_dir, dry_run=False):
                 y_pos=int(cp.get("y", 1065)),
                 font_size=int(cp.get("size", 36)),
                 tracking=int(cp.get("tracking", 3)),
+                color=cap_color,
+                speaker_label=sp_label,
+                speaker_font_path=fonts["song"],
+                speaker_color=sp_accent,
             )
         if ending_card:
             end_png_path = assets_dir / "ending_card.png"
@@ -399,6 +498,8 @@ def build_pipeline(cfg, assets_dir, dry_run=False):
                 synth_frame_tap(sfx_paths[i])
             elif preset == "lamp_switch":
                 synth_lamp_switch(sfx_paths[i])
+            elif preset == "skateboard_stop":
+                synth_skateboard_stop(sfx_paths[i])
         if cover_cfg and out_cfg.get("cover"):
             Path(out_cfg["cover"]).parent.mkdir(parents=True, exist_ok=True)
             make_cover_jpg(cover_cfg, out_cfg["cover"], fonts, w, h)
@@ -483,11 +584,11 @@ def build_pipeline(cfg, assets_dir, dry_run=False):
     v_cur = "v0"
     for info in timeline[1:]:
         i = info["idx"]
-        if info["ttype"] in ("none", "hard") or info["tdur"] <= 0:
+        if info["ttype"] in ("none", "hard", "seamless") or info["tdur"] <= 0:
             fc.append(f"[{v_cur}][v{i}]concat=n=2:v=1:a=0,settb=AVTB[vm{i}]")
         else:
             fc.append(
-                f"[{v_cur}][v{i}]xfade=transition={info['ttype']}:"
+                f"[{v_cur}][v{i}]xfade=transition={info['xfade_type']}:"
                 f"duration={info['tdur']:.3f}:offset={info['offset']:.3f}[vm{i}]"
             )
         v_cur = f"vm{i}"
@@ -515,6 +616,13 @@ def build_pipeline(cfg, assets_dir, dry_run=False):
         )
         nxt = f"vlk{li}"
         fc.append(f"[{v_cur}][lk{li}]overlay=0:0:enable='between(t,{st:.3f},{en + 0.03:.3f})'[{nxt}]")
+        v_cur = nxt
+
+    for wi, (st, en, bx) in enumerate(whip_windows):
+        nxt = f"vwh{wi}"
+        fc.append(
+            f"[{v_cur}]avgblur=sizeX={bx}:sizeY=1:enable='between(t,{st:.3f},{en:.3f})'[{nxt}]"
+        )
         v_cur = nxt
 
     for si, st in enumerate(stamps):
@@ -630,6 +738,7 @@ def build_pipeline(cfg, assets_dir, dry_run=False):
         "total_dur": total_dur,
         "timeline": timeline,
         "leak_windows": leak_windows,
+        "whip_windows": whip_windows,
         "end_offset": end_offset,
         "fonts": fonts,
     }
@@ -655,6 +764,12 @@ def main():
         print(f"  Ending Card offset={plan['end_offset']:.2f}s")
     if plan["leak_windows"]:
         print(f"  Light-leak windows: {plan['leak_windows']}")
+    if plan["whip_windows"]:
+        print(f"  Whip-pan windows: {plan['whip_windows']}")
+    tagged_vox = [vx for vx in cfg.get("voiceovers", []) if vx.get("speaker")]
+    if tagged_vox:
+        summary = ", ".join(f"{vx['speaker']}@{float(vx['start']):.2f}s" for vx in tagged_vox)
+        print(f"  Voiceover speakers: {summary}")
 
     if args.dry_run:
         print("\n--- DRY RUN FILTER COMPLEX ---")
